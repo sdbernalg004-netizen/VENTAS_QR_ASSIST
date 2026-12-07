@@ -7,6 +7,18 @@ Página web comercial de alta conversión desarrollada para presentar y comercia
 
 ---
 
+## 🧭 Flujo de Conversión SaaS
+
+```mermaid
+flowchart LR
+    W["Tráfico Orgánico / Enlace WhatsApp (OpenGraph)"] --> L["Landing Page (Skeleton Loader + UI Responsiva)"]
+    L --> CTA["Solicitud / Contacto Comercial"]
+    CTA --> G["Página de Confirmación (gracias.html)"]
+    G --> APP["Activación en AccesoQR PRO"]
+```
+
+---
+
 ## 🚀 Aspectos Destacados
 
 - **Diseño Orientado a Conversión:** Secciones estructuradas de propuesta de valor, demostración visual del producto, beneficios clave y página dedicada de confirmación (`gracias.html`).
