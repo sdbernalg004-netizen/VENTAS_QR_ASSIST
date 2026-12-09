@@ -1407,6 +1407,46 @@ img {
     position: relative;
 }
 
+.pro-period-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(222, 100, 67, 0.28);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 1.15rem;
+}
+
+.period-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 7px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.period-tab em {
+    font-style: normal;
+    font-size: 0.68rem;
+    color: var(--primary);
+    margin-left: 2px;
+}
+
+.period-tab.active {
+    background: var(--primary);
+    color: #FFFFFF;
+}
+
+.period-tab.active em {
+    color: #FFFFFF;
+}
+
 .pro-card h3 {
     color: #FFFFFF;
 }

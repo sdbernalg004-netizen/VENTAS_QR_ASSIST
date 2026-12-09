@@ -12,8 +12,62 @@
 document.addEventListener("DOMContentLoaded", () => {
     setupSkeletonLoader();
     setupMobileNav();
+    setupProBillingToggle();
     setupLeadsForm();
 });
+
+/**
+ * Conmutador de Licencias PRO por Periodo (Mensual / Trimestral / Anual)
+ */
+function setupProBillingToggle() {
+    const toggle = document.getElementById("pro-billing-toggle");
+    if (!toggle) return;
+
+    const plans = {
+        monthly: {
+            amount: "599",
+            period: "MXN / mes",
+            caption: "Suscripción flexible • Eventos e invitados ilimitados",
+            ctaText: '<i class="ti ti-key"></i> Activar Plan Mensual — $599 MXN',
+            url: "https://buy.stripe.com/dRmeVdflF2jr6R9guB4sE0d"
+        },
+        quarterly: {
+            amount: "1,499",
+            period: "MXN / 3 meses",
+            caption: "Ahorra 17% ($499/mes) • Ideal para temporada alta",
+            ctaText: '<i class="ti ti-key"></i> Activar Plan Trimestral — $1,499 MXN',
+            url: "https://buy.stripe.com/28E7sLddxe293EXfqx4sE0e"
+        },
+        annual: {
+            amount: "4,999",
+            period: "MXN / año",
+            caption: "Ahorra 30% ($416/mes) • Todo ilimitado los 12 meses",
+            ctaText: '<i class="ti ti-crown"></i> Activar Plan Anual — $4,999 MXN',
+            url: "https://buy.stripe.com/cNi28r5L56zHdfx3HP4sE0f"
+        }
+    };
+
+    const amountEl = document.getElementById("pro-price-amount");
+    const periodEl = document.getElementById("pro-price-period");
+    const captionEl = document.getElementById("pro-price-caption");
+    const ctaBtn = document.getElementById("buy-pro-cta-btn");
+
+    toggle.querySelectorAll(".period-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const p = plans[btn.dataset.period];
+            if (!p) return;
+            toggle.querySelectorAll(".period-tab").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            if (amountEl) amountEl.textContent = p.amount;
+            if (periodEl) periodEl.textContent = p.period;
+            if (captionEl) captionEl.textContent = p.caption;
+            if (ctaBtn) {
+                ctaBtn.href = p.url;
+                ctaBtn.innerHTML = p.ctaText;
+            }
+        });
+    });
+}
 
 /**
  * ----------------------------------------------------------------------------
