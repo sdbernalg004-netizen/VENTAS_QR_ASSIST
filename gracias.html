@@ -54,6 +54,10 @@
             padding: 24px 16px;
         }
 
+        .hidden {
+            display: none !important;
+        }
+
         .gracias-container {
             max-width: 680px;
             margin: 40px auto;
@@ -150,6 +154,143 @@
             margin-bottom: 28px;
         }
 
+        /* Auto-provisioning spinner */
+        .claiming-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-glow);
+            border-radius: var(--radius-md);
+            padding: 28px 20px;
+            margin-bottom: 28px;
+        }
+
+        .spinner-ring {
+            width: 38px;
+            height: 38px;
+            border: 3px solid rgba(222, 100, 67, 0.25);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            margin: 0 auto 14px;
+            animation: spin 0.9s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Instant delivered key box */
+        .license-vault-box {
+            background: linear-gradient(145deg, #1E1715, #2E221F);
+            border: 1.5px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 24px 22px;
+            margin-bottom: 26px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .vault-eyebrow {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-secondary);
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .license-key-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .license-key-code {
+            font-family: var(--font-mono);
+            font-size: 1.55rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--primary);
+            background: rgba(0, 0, 0, 0.35);
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px dashed rgba(222, 100, 67, 0.45);
+            user-select: all;
+        }
+
+        .btn-copy-key {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-glow);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .btn-copy-key:hover {
+            background: var(--primary);
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
+
+        .plan-meta-pills {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .meta-pill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 50px;
+            padding: 5px 13px;
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+        }
+
+        .meta-pill strong {
+            color: var(--text-primary);
+        }
+
+        .email-confirm-line {
+            margin-top: 14px;
+            font-size: 0.88rem;
+            color: #68D391;
+        }
+
+        .cta-activate-app {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--primary);
+            color: #FFFFFF;
+            text-decoration: none;
+            padding: 16px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.06rem;
+            width: 100%;
+            box-shadow: 0 10px 26px rgba(222, 100, 67, 0.35);
+            transition: transform 0.2s, background-color 0.2s;
+            margin-bottom: 14px;
+        }
+
+        .cta-activate-app:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
         .notice-box {
             background: var(--bg-elevated);
             border-left: 3px solid var(--primary);
@@ -232,6 +373,19 @@
             box-shadow: 0 12px 28px rgba(37, 211, 102, 0.4);
         }
 
+        .cta-whatsapp.secondary-wa {
+            background: transparent;
+            border: 1px solid rgba(37, 211, 102, 0.45);
+            color: #68D391;
+            box-shadow: none;
+            padding: 12px 22px;
+            font-size: 0.95rem;
+        }
+
+        .cta-whatsapp.secondary-wa:hover {
+            background: rgba(37, 211, 102, 0.12);
+        }
+
         .btn-back {
             display: inline-flex;
             align-items: center;
@@ -264,6 +418,9 @@
             .subtitle {
                 font-size: 0.95rem;
             }
+            .license-key-code {
+                font-size: 1.2rem;
+            }
         }
     </style>
 </head>
@@ -283,39 +440,74 @@
             <h1>¡Pago Confirmado con Éxito!</h1>
             <p class="subtitle">Tu compra ha sido procesada de forma 100% segura mediante Stripe.</p>
 
-            <div class="notice-box">
-                <p><strong><i class="ti ti-clock"></i> Entrega de tu Clave de Activación:</strong> Tu clave personalizada (ej. <code>AQR-2026-XXXX</code>) te será entregada por WhatsApp o correo en un tiempo <strong>menor a 2 horas</strong> (horario de atención: 9:00 a 21:00 hrs de lunes a domingo).</p>
+            <!-- Estado 1: Reclamando clave automática desde Stripe + Google Apps Script -->
+            <div id="auto-claiming-box" class="claiming-box hidden" aria-live="polite">
+                <div class="spinner-ring"></div>
+                <p style="font-weight: 700; color: var(--text-primary);">Generando tu clave de activación automática...</p>
+                <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">Estamos verificando tu pago con Stripe y enviando una copia a tu correo.</p>
             </div>
 
-            <div class="steps-container">
-                <div class="step-item">
-                    <span class="step-num">1</span>
-                    <div class="step-text">
-                        <h4>Notifícanos tu compra</h4>
-                        <p>Haz clic en el botón de WhatsApp abajo para enviarnos tu correo de confirmación de Stripe.</p>
+            <!-- Estado 2: Clave entregada al instante en pantalla -->
+            <div id="instant-license-section" class="hidden" aria-live="polite">
+                <div class="license-vault-box">
+                    <span class="vault-eyebrow" id="vault-eyebrow-label"><i class="ti ti-key"></i> Tu Clave Oficial de Activación</span>
+                    <div class="license-key-row">
+                        <code class="license-key-code" id="delivered-license-key">AQR-2026-XXXXXXXX</code>
+                        <button type="button" class="btn-copy-key" id="btn-copy-license">
+                            <i class="ti ti-copy"></i> <span id="copy-btn-text">Copiar Clave</span>
+                        </button>
                     </div>
+                    <div class="plan-meta-pills" id="delivered-plan-pills"></div>
+                    <p class="email-confirm-line" id="delivered-email-note">
+                        <i class="ti ti-mail-check"></i> También enviamos esta clave y el enlace de acceso a tu correo electrónico.
+                    </p>
                 </div>
 
-                <div class="step-item">
-                    <span class="step-num">2</span>
-                    <div class="step-text">
-                        <h4>Recibe tu Clave de Activación</h4>
-                        <p>Te enviamos tu código de desbloqueo y el enlace exclusivo de tus herramientas.</p>
-                    </div>
-                </div>
+                <a href="https://sdbernalg004-netizen.github.io/Asistencia-Fiestas-PRO/" target="_blank" class="cta-activate-app">
+                    <i class="ti ti-rocket"></i> Abrir AccesoQR PRO y Activar Ahora
+                </a>
 
-                <div class="step-item">
-                    <span class="step-num">3</span>
-                    <div class="step-text">
-                        <h4>Activa y Disfruta tu Evento</h4>
-                        <p>Ingresa tu clave en los celulares de tu equipo y comienza a recibir invitados con total elegancia.</p>
-                    </div>
-                </div>
+                <a href="https://wa.me/525586451740?text=Hola%20David%2C%20ya%20recib%C3%AD%20mi%20clave%20de%20AccesoQR%20PRO%20y%20tengo%20una%20consulta%3A" id="support-wa-btn" class="cta-whatsapp secondary-wa" target="_blank">
+                    <i class="ti ti-brand-whatsapp"></i> ¿Necesitas factura o apoyo? Escríbenos por WhatsApp
+                </a>
             </div>
 
-            <a href="https://wa.me/525586451740?text=Hola%20David%2C%20acabo%20de%20pagar%20AccesoQR%20PRO.%20Mi%20correo%20de%20pago%20es%3A%20" class="cta-whatsapp" target="_blank">
-                <i class="ti ti-brand-whatsapp"></i> Notificar mi pago por WhatsApp para entrega inmediata
-            </a>
+            <!-- Estado 3: Respaldo por WhatsApp en 1 clic -->
+            <div id="manual-fallback-section">
+                <div class="notice-box">
+                    <p><strong><i class="ti ti-bolt"></i> Entrega de tu Clave de Activación:</strong> Tu clave personalizada (ej. <code>AQR-2026-XXXX</code>) se envía automáticamente a tu correo electrónico tras el pago, o puedes reclamarla de inmediato por WhatsApp con un solo toque abajo.</p>
+                </div>
+
+                <div class="steps-container">
+                    <div class="step-item">
+                        <span class="step-num">1</span>
+                        <div class="step-text">
+                            <h4>Revisa tu correo o notifícanos en 1 clic</h4>
+                            <p>Si aún no ves el correo en tu bandeja de entrada, toca el botón verde de WhatsApp abajo.</p>
+                        </div>
+                    </div>
+
+                    <div class="step-item">
+                        <span class="step-num">2</span>
+                        <div class="step-text">
+                            <h4>Recibe tu Clave de Activación</h4>
+                            <p>Obtienes tu código de desbloqueo y el enlace directo a AccesoQR PRO.</p>
+                        </div>
+                    </div>
+
+                    <div class="step-item">
+                        <span class="step-num">3</span>
+                        <div class="step-text">
+                            <h4>Activa y Disfruta tu Evento</h4>
+                            <p>Ingresa tu clave en los celulares de tu equipo y comienza a recibir invitados con total elegancia.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="https://wa.me/525586451740?text=Hola%20David%2C%20acabo%20de%20pagar%20AccesoQR%20PRO.%20Mi%20correo%20de%20pago%20es%3A%20" id="fallback-wa-btn" class="cta-whatsapp" target="_blank">
+                    <i class="ti ti-brand-whatsapp"></i> Reclamar mi clave por WhatsApp al instante
+                </a>
+            </div>
 
             <div>
                 <a href="index.html" class="btn-back">
@@ -326,6 +518,98 @@
 
         <p class="footer-note">&copy; 2026 AccesoQR PRO • Soporte directo al +52 55 8645 1740</p>
     </div>
+
+    <script>
+        (function () {
+            const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbze_E6zOwQyUUaj-gdc2WcOV0NeDBassrXUQFuA1ERAl8mIlolRi1mlybKZ9i67x1lt-w/exec";
+            const params = new URLSearchParams(window.location.search);
+            const sessionId = (params.get("session_id") || "").trim();
+
+            const claimingBox = document.getElementById("auto-claiming-box");
+            const instantSection = document.getElementById("instant-license-section");
+            const fallbackSection = document.getElementById("manual-fallback-section");
+            const fallbackWaBtn = document.getElementById("fallback-wa-btn");
+            const keyEl = document.getElementById("delivered-license-key");
+            const copyBtn = document.getElementById("btn-copy-license");
+            const copyBtnText = document.getElementById("copy-btn-text");
+            const pillsEl = document.getElementById("delivered-plan-pills");
+            const emailNoteEl = document.getElementById("delivered-email-note");
+            const eyebrowEl = document.getElementById("vault-eyebrow-label");
+
+            if (sessionId && fallbackWaBtn) {
+                const refShort = sessionId.slice(0, 24);
+                const msg = `Hola David, acabo de pagar AccesoQR PRO (Ref: ${refShort}). Mi correo de pago es: `;
+                fallbackWaBtn.href = `https://wa.me/525586451740?text=${encodeURIComponent(msg)}`;
+            }
+
+            if (copyBtn) {
+                copyBtn.addEventListener("click", async () => {
+                    const keyVal = keyEl ? keyEl.textContent.trim() : "";
+                    if (!keyVal) return;
+                    try {
+                        await navigator.clipboard.writeText(keyVal);
+                        copyBtnText.textContent = "¡Copiada!";
+                        setTimeout(() => { copyBtnText.textContent = "Copiar Clave"; }, 2200);
+                    } catch (e) {
+                        const range = document.createRange();
+                        range.selectNodeContents(keyEl);
+                        const sel = window.getSelection();
+                        sel.removeAllRanges();
+                        sel.addRange(range);
+                    }
+                });
+            }
+
+            if (!sessionId || !/^cs_(live|test)_[a-zA-Z0-9]+$/.test(sessionId)) {
+                return;
+            }
+
+            // Ocultar fallback mientras consultamos el servidor de licencias
+            fallbackSection.classList.add("hidden");
+            claimingBox.classList.remove("hidden");
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 14000);
+
+            fetch(`${GOOGLE_SCRIPT_URL}?action=claim_stripe_license&session_id=${encodeURIComponent(sessionId)}`, {
+                method: "GET",
+                signal: controller.signal
+            })
+                .then(resp => resp.json())
+                .then(data => {
+                    clearTimeout(timeoutId);
+                    claimingBox.classList.add("hidden");
+
+                    if (data && data.success && data.licenseKey) {
+                        keyEl.textContent = data.licenseKey;
+                        if (data.isAddon) {
+                            eyebrowEl.innerHTML = '<i class="ti ti-device-mobile-plus"></i> Dispositivo Extra Aplicado a tu Licencia';
+                        }
+                        const pills = [];
+                        if (data.planType) pills.push(`<span class="meta-pill">Plan: <strong>${data.planType}</strong></span>`);
+                        if (data.deviceLimit) pills.push(`<span class="meta-pill">Celulares: <strong>${data.deviceLimit} simultáneos</strong></span>`);
+                        if (data.guestLimit) {
+                            const cap = Number(data.guestLimit) >= 9000 ? "Ilimitados" : `Hasta ${data.guestLimit}`;
+                            pills.push(`<span class="meta-pill">Invitados: <strong>${cap}</strong></span>`);
+                        }
+                        if (data.expiresAt) pills.push(`<span class="meta-pill">Vigencia: <strong>${data.expiresAt}</strong></span>`);
+                        pillsEl.innerHTML = pills.join("");
+
+                        if (data.customerEmail) {
+                            emailNoteEl.innerHTML = `<i class="ti ti-mail-check"></i> También enviamos tu respaldo oficial a <strong>${data.customerEmail}</strong>.`;
+                        }
+                        instantSection.classList.remove("hidden");
+                    } else {
+                        fallbackSection.classList.remove("hidden");
+                    }
+                })
+                .catch(() => {
+                    clearTimeout(timeoutId);
+                    claimingBox.classList.add("hidden");
+                    fallbackSection.classList.remove("hidden");
+                });
+        })();
+    </script>
 
 </body>
 </html>
