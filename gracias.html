@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>¡Gracias por tu compra! — AccesoQR PRO</title>
     <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https: data:; object-src 'none'; base-uri 'self';">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
     <meta name="theme-color" content="#1A1412">
 
     <!-- Tipografías de Autor: Lora & Urbanist -->
@@ -521,6 +524,14 @@
 
     <script>
         (function () {
+            function escapeHtml(str) {
+                return String(str === null || str === undefined ? "" : str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
             const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7LhIVbvb1H9fc0YgeuWjZWGzb3rBikUa52pE8zu7K8JKA1BQgDSFj9c5kZ3XBiijFog/exec";
             const params = new URLSearchParams(window.location.search);
             const sessionId = (params.get("session_id") || "").trim();
@@ -586,17 +597,17 @@
                             eyebrowEl.innerHTML = '<i class="ti ti-device-mobile-plus"></i> Dispositivo Extra Aplicado a tu Licencia';
                         }
                         const pills = [];
-                        if (data.planType) pills.push(`<span class="meta-pill">Plan: <strong>${data.planType}</strong></span>`);
-                        if (data.deviceLimit) pills.push(`<span class="meta-pill">Celulares: <strong>${data.deviceLimit} simultáneos</strong></span>`);
+                        if (data.planType) pills.push(`<span class="meta-pill">Plan: <strong>${escapeHtml(data.planType)}</strong></span>`);
+                        if (data.deviceLimit) pills.push(`<span class="meta-pill">Celulares: <strong>${escapeHtml(data.deviceLimit)} simultáneos</strong></span>`);
                         if (data.guestLimit) {
-                            const cap = Number(data.guestLimit) >= 9000 ? "Ilimitados" : `Hasta ${data.guestLimit}`;
+                            const cap = Number(data.guestLimit) >= 9000 ? "Ilimitados" : `Hasta ${escapeHtml(data.guestLimit)}`;
                             pills.push(`<span class="meta-pill">Invitados: <strong>${cap}</strong></span>`);
                         }
-                        if (data.expiresAt) pills.push(`<span class="meta-pill">Vigencia: <strong>${data.expiresAt}</strong></span>`);
+                        if (data.expiresAt) pills.push(`<span class="meta-pill">Vigencia: <strong>${escapeHtml(data.expiresAt)}</strong></span>`);
                         pillsEl.innerHTML = pills.join("");
 
                         if (data.customerEmail) {
-                            emailNoteEl.innerHTML = `<i class="ti ti-mail-check"></i> También enviamos tu respaldo oficial a <strong>${data.customerEmail}</strong>.`;
+                            emailNoteEl.innerHTML = `<i class="ti ti-mail-check"></i> También enviamos tu respaldo oficial a <strong>${escapeHtml(data.customerEmail)}</strong>.`;
                         }
                         instantSection.classList.remove("hidden");
                     } else {
